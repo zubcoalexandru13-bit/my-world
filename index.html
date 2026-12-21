@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10231e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>МОЙ МИР — Путь Александра</title>
+
+<style>
+* {
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;
+  user-select:none;
+  touch-action:none;
+}
+
+html,body {
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#183e32;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:white;
+}
+
+#game {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+
+button {
+  border:1px solid #ffffff30;
+  color:white;
+  font:inherit;
+  cursor:pointer;
+  background:#10231ee8;
+  border-radius:15px;
+  padding:12px;
+  font-size:13px;
+  font-weight:700;
+}
+
+button:active {
+  transform:scale(.95);
+  background:#368f6d;
+}
+
+.glass {
+  background:linear-gradient(135deg,#10241ff0,#152923dd);
+  border:1px solid #ffffff26;
+  box-shadow:0 6px 24px #0003;
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+
+#hud {
+  position:fixed;
+  left:12px;
+  right:12px;
+  top:max(12px,env(safe-area-inset-top));
+  pointer-events:none;
+}
+
+#row {
+  display:flex;
+  gap:7px;
+  align-items:stretch;
+}
+
+#profile {
+  padding:11px 13px;
+  flex:1;
+  border-radius:17px;
+  min-width:0;
+}
+
+#profile b {
+  font-size:14px;
+  letter-spacing:.5px;
+}
+
+#stats {
+  display:flex;
+  gap:12px;
+  margin-top:5px;
+  font-size:12px;
+  color:#c1d9cf;
+}
+
+#money {
+  color:#ffda80;
+  font-weight:bold;
+}
+
+#xp {
+  height:4px;
+  background:#ffffff20;
+  border-radius:4px;
+  margin-top:8px;
+  overflow:hidden;
+}
+
+#xpbar {
+  height:100%;
+  background:#64ecb5;
+  width:0;
+}
+
+.topbtn {
+  pointer-events:auto;
+  min-width:52px;
+  padding:8px;
+  font-size:22px;
+}
+
+.topbtn small {
+  display:block;
+  font-size:10px;
+  margin-top:4px;
+}
+
+#mission {
+  margin-top:8px;
+  border-radius:15px;
+  padding:11px 13px;
+  max-width:440px;
+  border-left:3px solid #ffcf66;
+}
+
+#missionTitle {
+  font-size:13px;
+  font-weight:750;
+  color:#ffda80;
+}
+
+#missionText {
+  font-size:12px;
+  line-height:1.4;
+  margin-top:4px;
+  color:#e6f2ed;
+}
+
+#location {
+  display:inline-block;
+  margin-top:8px;
+  border-radius:20px;
+  padding:7px 12px;
+  font-size:11px;
+  font-weight:600;
+}
+
+#stick {
+  position:fixed;
+  width:132px;
+  height:132px;
+  left:max(20px,env(safe-area-inset-left));
+  bottom:calc(28px + env(safe-area-inset-bottom));
+  background:#10241e65;
+  border:2px solid #ffffff50;
+  border-radius:50%;
+  box-shadow:inset 0 0 25px #0002;
+}
+
+#knob {
+  position:absolute;
+  width:56px;
+  height:56px;
+  top:36px;
+  left:36px;
+  background:linear-gradient(145deg,#ffffffbd,#ffffff60);
+  border-radius:50%;
+  border:2px solid #ffffff90;
+  box-shadow:0 5px 15px #0003;
+  pointer-events:none;
+}
+
+#stick:before {
+  content:"✦";
+  position:absolute;
+  top:51%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  color:#fff8;
+  font-size:75px;
+}
+
+#controls {
+  position:fixed;
+  right:max(15px,env(safe-area-inset-right));
+  bottom:calc(25px + env(safe-area-inset-bottom));
+  width:160px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+#controls button {
+  min-height:61px;
+  font-size:11px;
+  padding:8px 3px;
+  box-shadow:0 5px 14px #0003;
+}
+
+#controls button span {
+  font-size:23px;
+  display:block;
+  margin-bottom:4px;
+}
+
+#action {
+  grid-column:1/3;
+  background:linear-gradient(135deg,#e5ac44,#bc7928);
+  color:#fff;
+  font-size:14px!important;
+  min-height:56px!important;
+}
+
+#action.ready {
+  background:linear-gradient(135deg,#24ad76,#137950);
+  box-shadow:0 0 22px #42ecab70;
+}
+
+#speed {
+  position:fixed;
+  bottom:calc(8px + env(safe-area-inset-bottom));
+  left:50%;
+  transform:translateX(-50%);
+  font-size:11px;
+  text-shadow:0 1px 5px black;
+  white-space:nowrap;
+  pointer-events:none;
+  font-weight:bold;
+}
+
+#toast {
+  position:fixed;
+  left:50%;
+  top:48%;
+  transform:translate(-50%,-50%);
+  width:max-content;
+  max-width:87%;
+  text-align:center;
+  padding:15px 22px;
+  border-radius:18px;
+  background:#10231ef5;
+  border:1px solid #6ae9b880;
+  box-shadow:0 8px 35px #0005;
+  font-size:14px;
+  font-weight:650;
+  line-height:1.5;
+  opacity:0;
+  transition:opacity .3s;
+  pointer-events:none;
+  z-index:5;
+}
+
+.overlay {
+  position:fixed;
+  inset:0;
+  background:#06130ec9;
+  z-index:10;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+
+.overlay.open {
+  display:flex;
+}
+
+.panel {
+  width:min(440px,100%);
+  max-height:90dvh;
+  padding:20px;
+  border-radius:25px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+  background:linear-gradient(145deg,#18392f,#10211c);
+  border:1px solid #ffffff25;
+  box-shadow:0 20px 70px #0006;
+}
+
+.panel * {
+  touch-action:pan-y;
+}
+
+.panel h2 {
+  margin:0 0 10px;
+  font-size:23px;
+}
+
+.panel p {
+  color:#bfd6cb;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.card {
+  background:#ffffff0c;
+  border:1px solid #ffffff16;
+  padding:13px;
+  border-radius:15px;
+  margin:10px 0;
+  font-size:14px;
+}
+
+.card small {
+  display:block;
+  color:#a8c9b9;
+  margin-top:6px;
+  line-height:1.5;
+}
+
+.card button {
+  margin-top:10px;
+  width:100%;
+}
+
+.primary {
+  width:100%;
+  background:linear-gradient(120deg,#37b983,#18764e);
+  font-size:15px;
+  padding:15px;
+  margin-top:10px;
+}
+
+#map {
+  width:100%;
+  height:auto;
+  border-radius:15px;
+  border:1px solid #ffffff25;
+}
+
+#start {
+  background:linear-gradient(0deg,#0b211cec,#0b211e70);
+}
+
+#intro {
+  text-align:center;
+}
+
+#intro h1 {
+  font-size:42px;
+  margin:8px 0;
+  line-height:1;
+  letter-spacing:-1.5px;
+}
+
+#intro h3 {
+  font-size:18px;
+  margin:12px 0 24px;
+  font-weight:500;
+  color:#81e7bd;
+}
+
+.eyebrow {
+  color:#87caab;
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:3px;
+}
+
+#saveStatus {
+  color:#8eb4a2;
+  font-size:11px;
+  text-align:center;
+  margin-top:12px;
+}
+
+@media(max-height:500px) {
+  #hud {max-width:380px}
+  #mission {max-width:325px}
+  #location {display:none}
+  #profile {padding:7px 12px}
+  #stick {width:112px;height:112px;bottom:15px}
+  #knob {top:26px;left:26px}
+  #controls {bottom:15px;width:160px}
+  #controls button {min-height:48px}
+  #action {min-height:44px!important}
+  #mission {padding:8px 12px}
+}
+
+@media(max-width:350px) {
+  #stick {
+    transform:scale(.8);
+    transform-origin:bottom left;
+  }
+  #controls {width:144px}
+  #profile b {font-size:12px}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div id="row">
+    <div id="profile" class="glass">
+      <b>АЛЕКСАНДР · 24</b>
+      <div id="stats">
+        <span id="money">500 MDL</span>
+        <span id="level">Ур. 1</span>
+        <span id="clock">08:00</span>
+      </div>
+      <div id="xp"><div id="xpbar"></div></div>
+    </div>
+
+    <button class="topbtn glass" id="mapBtn">
+      🗺️<small>Карта</small>
+    </button>
+
+    <button class="topbtn glass" id="menuBtn">
+      ⚙️<small>Меню</small>
+    </button>
+  </div>
+
+  <div id="mission" class="glass">
+    <div id="missionTitle"></div>
+    <div id="missionText"></div>
+  </div>
+
+  <div id="location" class="glass"></div>
+</div>
+
+<div id="stick"><div id="knob"></div></div>
+
+<div id="controls">
+  <button id="action">Действие</button>
+  <button id="vehicle"><span>🚘</span>Lexus</button>
+  <button id="drone"><span>🚁</span>Дрон</button>
+</div>
+
+<div id="speed"></div>
+<div id="toast"></div>
+
+<div class="overlay" id="menu">
+  <div class="panel" id="menuContent"></div>
+</div>
+
+<div class="overlay" id="mapOverlay">
+  <div class="panel">
+    <h2>🗺️ Твой мир</h2>
+    <p>Белая точка — ты. Золотая — текущая цель.</p>
+    <canvas id="map" width="720" height="576"></canvas>
+    <p id="mapInfo"></p>
+    <button class="primary" id="closeMap">Вернуться в игру</button>
+  </div>
+</div>
+
+<div class="overlay open" id="start">
+  <div class="panel" id="intro">
+    <div class="eyebrow">PERSONAL OPEN WORLD</div>
+    <div style="font-size:55px;margin:18px 0">🏞️</div>
+    <h1>МОЙ МИР</h1>
+    <h3>Путь Александра</h3>
+    <p>
+      Рыбница · Черлина · Днестр<br>
+      Твои дороги. Твои увлечения.<br>
+      Твоя история.
+    </p>
+
+    <div class="card">
+      🚘 Lexus ES 300h · 🏍️ Viper 220<br>
+      <small>🚁 DJI Mini 3 · Исследование · Задания</small>
+    </div>
+
+    <button class="primary" id="play">Начать приключение</button>
+    <div id="saveStatus">Версия 1.0 · Автосохранение</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const canvas = $("game");
+const ctx = canvas.getContext("2d");
+
+const W = 2000;
+const H = 1600;
+const TAU = Math.PI*2;
+const SAVE = "alexander_world_v1";
+
+let sw,sh,dpr;
+let running=false;
+let paused=true;
+let saveOK=true;
+let elapsed=0;
+let speed=0;
+
+function resize(){
+  sw=innerWidth;
+  sh=innerHeight;
+  dpr=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.round(sw*dpr);
+  canvas.height=Math.round(sh*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+resize();
+addEventListener("resize",resize);
+
+const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
+let seed=2013;
+function rnd(){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  return seed/4294967296;
+}
+
+function bank(y){
+  return 1570+85*Math.sin(y/180)+30*Math.cos(y/85);
+}
+
+const places=[
+  {x:920,y:900,name:"Рыбница",icon:"🏙️"},
+  {x:360,y:300,name:"Черлина",icon:"🏡"},
+  {x:1450,y:810,name:"Берег Днестра",icon:"🌊"},
+  {x:1320,y:260,name:"Смотровая",icon:"⛰️"},
+  {x:560,y:1340,name:"Лесная поляна",icon:"🌲"},
+  {x:1060,y:1220,name:"Спортплощадка",icon:"⚽"}
+];
+
+const fresh={
+  x:920,y:900,
+  mode:0,
+  angle:-Math.PI/2,
+  cash:500,
+  xp:0,
+  quest:0,
+  time:8,
+  distance:0,
+  lexus:0,
+  viper:0,
+  photos:0,
+  deliveries:0,
+  training:0,
+  found:[0],
+  badges:[],
+  visits:0
+};
+
+let s=JSON.parse(JSON.stringify(fresh));
+
+try{
+  const saved=localStorage.getItem(SAVE);
+  if(saved){
+    s={...s,...JSON.parse(saved)};
+    $("play").textContent="Продолжить приключение";
+    $("saveStatus").textContent=
+      "Прогресс найден · Уровень "+(1+Math.floor(s.xp/100));
+  }
+}catch(e){
+  saveOK=false;
+  $("saveStatus").textContent="Хранилище недоступно";
+}
+
+function save(){
+  try{
+    localStorage.setItem(SAVE,JSON.stringify(s));
+    saveOK=true;
+  }catch(e){
+    saveOK=false;
+  }
+}
+
+let drone=false;
+let air={x:s.x,y:s.y};
+let zoom=1;
+
+const modes=[
+  {name:"Пешком",symbol:"🚶",v:108},
+  {name:"Lexus ES 300h",symbol:"🚘",v:285},
+  {name:"Viper Activator 220",symbol:"🏍️",v:205}
+];
+
+const quests=[
+  {
+    title:"01 · Семейная доставка",
+    text:"Отвези посылку из Рыбницы в Черлину.",
+    p:1,action:"📦 Передать посылку",cash:350,xp:60
+  },
+  {
+    title:"02 · Красота Днестра",
+    text:"Запусти DJI Mini 3 и сделай фото у реки.",
+    p:2,action:"📸 Сделать снимок",cash:450,xp:75
+  },
+  {
+    title:"03 · Новые горизонты",
+    text:"Доберись до смотровой площадки.",
+    p:3,action:"🔭 Осмотреть местность",cash:300,xp:60
+  },
+  {
+    title:"04 · Потерянная флешка",
+    text:"Найди флешку на лесной поляне.",
+    p:4,action:"💾 Забрать флешку",cash:500,xp:80
+  },
+  {
+    title:"05 · Работа над собой",
+    text:"Доберись до спортплощадки пешком.",
+    p:5,action:"💪 Тренироваться",cash:250,xp:80
+  },
+  {
+    title:"06 · Возвращение домой",
+    text:"Вернись в Рыбницу после путешествия.",
+    p:0,action:"🏠 Завершить поездку",cash:700,xp:120
+  }
+];
+
+function currentQuest(){
+  if(s.quest<quests.length)return quests[s.quest];
+
+  const i=(s.quest-quests.length)%4;
+
+  return [
+    {
+      title:"Заказ · Семейная доставка",
+      text:"Доставь очередную посылку в Черлину.",
+      p:1,action:"📦 Доставить",cash:300,xp:35
+    },
+    {
+      title:"Заказ · Аэросъёмка",
+      text:"Сними красивый вид Днестра с дрона.",
+      p:2,action:"📸 Сфотографировать",cash:400,xp:45
+    },
+    {
+      title:"Заказ · Экспедиция",
+      text:"Исследуй лесную поляну.",
+      p:4,action:"🌲 Исследовать",cash:350,xp:40
+    },
+    {
+      title:"Заказ · Обратный путь",
+      text:"Доставь материалы в Рыбницу.",
+      p:0,action:"📦 Завершить заказ",cash:350,xp:40
+    }
+  ][i];
+}
+
+const roads=[
+  [[360,300],[360,580],[550,900],[920,900],
+   [1280,900],[1450,810]],
+  [[360,300],[750,300],[1050,220],[1320,260],
+   [1380,500],[1450,810]],
+  [[920,900],[920,600],[750,300]],
+  [[550,900],[490,1150],[560,1340],[850,1340],
+   [1060,1220],[1060,900]],
+  [[720,600],[720,1080],[1280,1080],[1280,700],[720,700]],
+  [[720,800],[1280,800]],
+  [[920,1080],[920,900]],
+  [[1060,700],[1060,1080]],
+  [[170,300],[540,300]],
+  [[360,130],[360,460]]
+];
+
+function segmentDistance(x,y,a,b){
+  const dx=b[0]-a[0],dy=b[1]-a[1];
+  const t=clamp(((x-a[0])*dx+(y-a[1])*dy)/
+    (dx*dx+dy*dy||1),0,1);
+
+  return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);
+}
+
+function roadDistance(x,y){
+  let best=Infinity;
+  for(const road of roads){
+    for(let i=1;i<road.length;i++){
+      best=Math.min(best,
+        segmentDistance(x,y,road[i-1],road[i]));
+    }
+  }
+  return best;
+}
+
+function circle(c,x,y,r,color){
+  c.fillStyle=color;
+  c.beginPath();
+  c.arc(x,y,r,0,TAU);
+  c.fill();
+}
+
+function rect(c,x,y,w,h,color){
+  c.fillStyle=color;
+  c.fillRect(x,y,w,h);
+}
+
+function path(c,pts,color,width,dash=[]){
+  c.beginPath();
+  pts.forEach((p,i)=>{
+    if(i)c.lineTo(p[0],p[1]);
+    else c.moveTo(p[0],p[1]);
+  });
+  c.strokeStyle=color;
+  c.lineWidth=width;
+  c.lineJoin="round";
+  c.lineCap="round";
+  c.setLineDash(dash);
+  c.stroke();
+  c.setLineDash([]);
+}
+
+function polygon(c,pts,color){
+  c.fillStyle=color;
+  c.beginPath();
+  pts.forEach((p,i)=>{
+    if(i)c.lineTo(...p);
+    else c.moveTo(...p);
+  });
+  c.closePath();
+  c.fill();
+}
+
+const world=document.createElement("canvas");
+world.width=W;
+world.height=H;
+const g=world.getContext("2d");
+
+const buildings=[];
+
+function house(x,y,w,h,roof){
+  if(x+w>bank(y)-15)return;
+
+  const center={x:x+w/2,y:y+h/2};
+  if(places.some(p=>dist(center,p)<85))return;
+  if(roadDistance(center.x,center.y)<Math.max(w,h)/2+23)return;
+
+  buildings.push({x,y,w,h});
+
+  rect(g,x+8,y+10,w,h,"#223b3455");
+  rect(g,x,y,w,h,"#e6d7b5");
+  rect(g,x,y+h-9,w,9,"#bcaf96");
+
+  for(let i=7;i<w-12;i+=18){
+    rect(g,x+i,y+h-8,9,6,"#42616a");
+    rect(g,x+i+1,y+h-7,7,2,"#bfe3df");
+  }
+
+  rect(g,x-3,y-3,w+6,h-8,roof);
+
+  polygon(g,[
+    [x-3,y-3],[x+w+3,y-3],
+    [x+w-5,y+h/2-5],[x+5,y+h/2-5]
+  ],"#ffffff25");
+
+  path(g,[
+    [x+4,y+h/2-5],[x+w-4,y+h/2-5]
+  ],"#00000036",2);
+
+  rect(g,x+w-13,y+4,7,9,"#78665a");
+}
+
+function tree(x,y,r){
+  circle(g,x+5,y+7,r,"#24432835");
+  circle(g,x,y+2,r,"#29583b");
+  circle(g,x-1,y-2,r*.89,"#36774a");
+  circle(g,x-r*.25,y-r*.32,r*.64,"#559953");
+  circle(g,x-r*.32,y-r*.45,r*.34,"#78ae5e");
+}
+
+function buildWorld(){
+  const grass=g.createLinearGradient(0,0,W,H);
+  grass.addColorStop(0,"#91b866");
+  grass.addColorStop(.5,"#82ae62");
+  grass.addColorStop(1,"#609853");
+  rect(g,0,0,W,H,grass);
+
+  for(let i=0;i<400;i++){
+    circle(g,rnd()*W,rnd()*H,16+rnd()*85,
+      rnd()>.5?"#ffffff08":"#2559270b");
+  }
+
+  // Поля вокруг Черлины
+  for(let i=0;i<12;i++){
+    let x=45+(i%3)*190;
+    let y=510+Math.floor(i/3)*135;
+    rect(g,x,y,170,112,i%2?"#b0b960":"#a1b05d");
+    for(let j=0;j<112;j+=8){
+      rect(g,x,y+j,170,2,"#645d2830");
+    }
+  }
+
+  for(let i=0;i<15000;i++){
+    rect(g,rnd()*W,rnd()*H,1+rnd()*3,1+rnd()*2,
+      rnd()>.5?"#e8f7a335":"#366c3630");
+  }
+
+  // Днестр
+  const shore=[];
+  for(let y=-10;y<=H+10;y+=5){
+    shore.push([bank(y),y]);
+  }
+
+  path(g,shore,"#c9c38c",44);
+  path(g,shore,"#e5d9a3",26);
+
+  const water=g.createLinearGradient(1450,0,2000,0);
+  water.addColorStop(0,"#4aa9ae");
+  water.addColorStop(.45,"#2787a0");
+  water.addColorStop(1,"#185f86");
+
+  polygon(g,[...shore,[W,H],[W,0]],water);
+  path(g,shore,"#b3e2ce",5);
+
+  for(let i=0;i<1100;i++){
+    const y=rnd()*H;
+    const x=bank(y)+10+rnd()*(W-bank(y));
+    path(g,[[x,y],[x+5+rnd()*26,y-2]],
+      "#d7ffff35",1.5);
+  }
+
+  // Дороги
+  for(const r of roads){
+    path(g,r,"#b8b591",51);
+  }
+
+  for(const r of roads){
+    path(g,r,"#626d6b",41);
+  }
+
+  for(const r of roads){
+    path(g,r,"#e4e1bb95",1.6,[11,15]);
+  }
+
+  // Городская застройка
+  const roofs=["#ac6654","#788a9e","#69777d",
+    "#b66f55","#95634c","#879b9c"];
+
+  for(let y=490;y<=1130;y+=100){
+    for(let x=620;x<=1340;x+=100){
+      if(rnd()<.18)continue;
+      house(x+7,y+8,48+rnd()*12,36+rnd()*14,
+        roofs[Math.floor(rnd()*roofs.length)]);
+    }
+  }
+
+  // Жилые кварталы
+  for(const x of [770,840,960,1100,1180]){
+    for(const y of [735,835,950,1010]){
+      house(x,y,46,31,roofs[Math.floor(rnd()*roofs.length)]);
+    }
+  }
+
+  // Дома в Черлине
+  for(let y=100;y<=430;y+=87){
+    for(let x=100;x<=570;x+=92){
+      if(rnd()<.25)continue;
+      house(x,y,43,32,rnd()>.5?"#ad5b42":"#7c8b91");
+    }
+  }
+
+  // Спортплощадка
+  rect(g,1095,1156,140,84,"#497344");
+  rect(g,1100,1161,130,74,"#65a15d");
+  g.strokeStyle="#e6efce";
+  g.lineWidth=2;
+  g.strokeRect(1105,1166,120,64);
+  path(g,[[1165,1166],[1165,1230]],"#e6efce",2);
+  g.beginPath();
+  g.arc(1165,1198,14,0,TAU);
+  g.stroke();
+
+  // Причал
+  for(let i=0;i<14;i++){
+    rect(g,1455+i*8,785,7,32,"#a98159");
+  }
+  rect(g,1455,785,112,3,"#74583f");
+  rect(g,1455,814,112,3,"#74583f");
+
+  // Лес и деревья
+  for(let i=0;i<2600;i++){
+    const x=rnd()*1600;
+    const y=rnd()*H;
+
+    if(x>bank(y)-24)continue;
+    if(roadDistance(x,y)<34)continue;
+    if(places.some(p=>Math.hypot(x-p.x,y-p.y)<60))continue;
+    if(x>1080&&x<1250&&y>1140&&y<1250)continue;
+
+    if(buildings.some(b=>
+      x>b.x-13&&x<b.x+b.w+13&&
+      y>b.y-15&&y<b.y+b.h+15))continue;
+
+    const forest=y>1120||x<180||y<130||
+      (x>1100&&y<550);
+
+    if(!forest&&rnd()<.72)continue;
+    tree(x,y,7+rnd()*11);
+  }
+
+  // Небольшие ориентиры
+  for(const p of places){
+    circle(g,p.x,p.y,23,"#d4c7a14a");
+    circle(g,p.x,p.y,15,"#f1d9ac55");
+  }
+}
+
+buildWorld();
+
+let toastTimer;
+
+function notify(text){
+  $("toast").innerHTML=text;
+  $("toast").style.opacity=1;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{
+    $("toast").style.opacity=0;
+  },2800);
+}
+
+const achievements=[
+  ["first","🚘 Первая поездка","Сесть за руль Lexus"],
+  ["quad","🏍️ Любитель бездорожья","Выбрать Viper"],
+  ["pilot","🚁 Пилот","Запустить DJI Mini 3"],
+  ["photo","📸 Фотограф","Сделать первый снимок"],
+  ["family","🏡 Семейные ценности","Выполнить первую доставку"],
+  ["sport","💪 Саморазвитие","Завершить тренировку"],
+  ["explorer","🧭 Исследователь","Открыть все 6 локаций"],
+  ["mechanic","🔧 Механик","Улучшить транспорт"],
+  ["traveler","🛣️ Путешественник","Преодолеть 5 км"],
+  ["story","🏆 Мой мир","Завершить основную историю"]
+];
+
+function badge(id){
+  if(s.badges.includes(id))return;
+  s.badges.push(id);
+  s.cash+=100;
+  const a=achievements.find(a=>a[0]===id);
+  notify("🏆 Достижение<br>"+a[1]+"<br>+100 MDL");
+  save();
+}
+
+function actor(){
+  return drone?air:s;
+}
+
+function switchVehicle(){
+  if(drone){
+    notify("Сначала посади дрон");
+    return;
+  }
+
+  s.mode=(s.mode+1)%3;
+  notify(modes[s.mode].symbol+" "+modes[s.mode].name);
+
+  if(s.mode===1)badge("first");
+  if(s.mode===2)badge("quad");
+  save();
+}
+
+function toggleDrone(){
+  drone=!drone;
+  speed=0;
+
+  if(drone){
+    air={x:s.x,y:s.y};
+    notify("🚁 DJI Mini 3<br>Управляй дроном джойстиком");
+    badge("pilot");
+  }else{
+    notify("Дрон вернулся к Александру");
+  }
+}
+
+function capture(){
+  try{
+    const photo=document.createElement("canvas");
+    photo.width=480;
+    photo.height=320;
+    const c=photo.getContext("2d");
+
+    const x=clamp(air.x-360,0,W-720);
+    const y=clamp(air.y-240,0,H-480);
+
+    c.drawImage(world,x,y,720,480,0,0,480,320);
+
+    c.fillStyle="#071b21a0";
+    c.fillRect(0,284,480,36);
+    c.fillStyle="white";
+    c.font="bold 14px sans-serif";
+    c.fillText("DJI MINI 3  •  АЛЕКСАНДР",14,307);
+
+    localStorage.setItem(SAVE+"_photo",
+      photo.toDataURL("image/jpeg",.76));
+  }catch(e){}
+
+  s.photos++;
+  badge("photo");
+  save();
+
+  canvas.style.filter="brightness(2.2)";
+  setTimeout(()=>canvas.style.filter="",130);
+}
+
+function canComplete(){
+  const q=currentQuest();
+  const p=places[q.p];
+
+  if(dist(actor(),p)>67)return false;
+  if(q.p===2)return drone;
+  if(drone)return false;
+  if(q.p===5&&s.mode!==0)return false;
+
+  return true;
+}
+
+function doAction(){
+  const q=currentQuest();
+  const p=places[q.p];
+  const distance=Math.round(dist(actor(),p));
+
+  if(!canComplete()){
+    if(drone){
+      capture();
+      notify("📸 Снимок сохранён в альбоме");
+      return;
+    }
+
+    if(q.p===2&&distance<100){
+      notify("🚁 Запусти DJI Mini 3");
+      return;
+    }
+
+    if(q.p===5&&distance<100){
+      notify("🚶 Для тренировки выйди из транспорта");
+      return;
+    }
+
+    notify("📍 "+p.name+"<br>До цели: "+distance+" м");
+    return;
+  }
+
+  const oldLevel=Math.floor(s.xp/100);
+
+  if(q.p===2)capture();
+
+  if(s.quest===0){
+    s.deliveries++;
+    badge("family");
+  }else if(q.p===1){
+    s.deliveries++;
+  }
+
+  if(q.p===5){
+    s.training++;
+    badge("sport");
+  }
+
+  s.cash+=q.cash;
+  s.xp+=q.xp;
+  s.quest++;
+
+  let msg="✅ Задание выполнено!<br>+"+
+    q.cash+" MDL · +"+q.xp+" XP";
+
+  if(Math.floor(s.xp/100)>oldLevel){
+    msg+="<br>⭐ Новый уровень: "+(1+Math.floor(s.xp/100));
+  }
+
+  notify(msg);
+
+  if(s.quest===quests.length){
+    badge("story");
+    notify("🏆 Основная история завершена!<br>"+
+      "Открыты повторные заказы.");
+  }
+
+  if(drone)drone=false;
+  save();
+}
+
+$("vehicle").onclick=switchVehicle;
+$("drone").onclick=toggleDrone;
+$("action").onclick=doAction;
+
+const keys={};
+const joy={x:0,y:0,id:null};
+
+function moveStick(e){
+  const r=$("stick").getBoundingClientRect();
+
+  const dx=e.clientX-r.left-r.width/2;
+  const dy=e.clientY-r.top-r.height/2;
+  const d=Math.hypot(dx,dy);
+  const m=r.width*.31;
+
+  joy.x=dx/Math.max(m,d);
+  joy.y=dy/Math.max(m,d);
+
+  $("knob").style.transform=
+    `translate(${joy.x*40}px,${joy.y*40}px)`;
+}
+
+function resetInput(){
+  joy.x=joy.y=0;
+  joy.id=null;
+  for(const k in keys)keys[k]=false;
+  $("knob").style.transform="";
+}
+
+$("stick").addEventListener("pointerdown",e=>{
+  joy.id=e.pointerId;
+  $("stick").setPointerCapture(e.pointerId);
+  moveStick(e);
+});
+
+$("stick").addEventListener("pointermove",e=>{
+  if(e.pointerId===joy.id)moveStick(e);
+});
+
+for(const ev of ["pointerup","pointercancel","lostpointercapture"]){
+  $("stick").addEventListener(ev,e=>{
+    if(e.pointerId===joy.id)resetInput();
+  });
+}
+
+addEventListener("keydown",e=>{
+  if(paused)return;
+
+  keys[e.code]=true;
+
+  if(e.code==="Space"||e.code.startsWith("Arrow")){
+    e.preventDefault();
+  }
+
+  if(e.repeat)return;
+
+  if(e.code==="KeyV")switchVehicle();
+  if(e.code==="KeyF")toggleDrone();
+  if(e.code==="KeyM")openMap();
+  if(e.code==="Space"||e.code==="KeyE")doAction();
+  if(e.code==="Escape")openMenu();
+});
+
+addEventListener("keyup",e=>keys[e.code]=false);
+addEventListener("blur",resetInput);
+
+function allowed(x,y){
+  if(x<16||y<16||y>H-16||x>bank(y)-7)return false;
+
+  for(const b of buildings){
+    if(x>b.x-7&&x<b.x+b.w+7&&
+       y>b.y-5&&y<b.y+b.h+7)return false;
+  }
+
+  return true;
+}
+
+function update(dt){
+  elapsed+=dt;
+  s.time=(s.time+dt*.035)%24;
+
+  let x=joy.x+
+    (keys.KeyD||keys.ArrowRight?1:0)-
+    (keys.KeyA||keys.ArrowLeft?1:0);
+
+  let y=joy.y+
+    (keys.KeyS||keys.ArrowDown?1:0)-
+    (keys.KeyW||keys.ArrowUp?1:0);
+
+  const len=Math.hypot(x,y);
+  if(len>1){x/=len;y/=len}
+
+  const a=actor();
+  const oldX=a.x,oldY=a.y;
+
+  let v=drone?215:modes[s.mode].v;
+
+  if(!drone&&s.mode===1){
+    v*=1+s.lexus*.15;
+    if(roadDistance(s.x,s.y)>26)v*=.42;
+  }
+
+  if(!drone&&s.mode===2){
+    v*=1+s.viper*.16;
+    if(roadDistance(s.x,s.y)>26)v*=.91;
+  }
+
+  if(!drone&&s.mode===0){
+    v*=1+Math.min(s.training,5)*.035;
+  }
+
+  if(len>.08){
+    const nx=a.x+x*v*dt;
+    const ny=a.y+y*v*dt;
+
+    if(drone){
+      a.x=clamp(nx,8,W-8);
+      a.y=clamp(ny,8,H-8);
+
+      const d=dist(a,s);
+
+      if(d>460){
+        a.x=s.x+(a.x-s.x)*460/d;
+        a.y=s.y+(a.y-s.y)*460/d;
+      }
+    }else{
+      s.angle=Math.atan2(y,x);
+
+      if(allowed(nx,s.y))s.x=nx;
+      if(allowed(s.x,ny))s.y=ny;
+    }
+  }
+
+  const moved=Math.hypot(a.x-oldX,a.y-oldY);
+  speed=moved/Math.max(dt,.001);
+
+  if(!drone){
+    s.distance+=moved;
+    if(s.distance>=5000)badge("traveler");
+  }
+
+  zoom+=((drone?.57:1)-zoom)*Math.min(1,dt*5);
+
+  for(let i=0;i<places.length;i++){
+    if(!s.found.includes(i)&&dist(a,places[i])<85){
+      s.found.push(i);
+      s.xp+=20;
+      notify("📍 Новое место<br>"+places[i].name+" · +20 XP");
+
+      if(s.found.length===places.length)badge("explorer");
+      save();
+    }
+  }
+}
+
+function drawHero(){
+  ctx.save();
+  ctx.translate(s.x,s.y);
+  ctx.rotate(s.angle);
+
+  if(s.mode===0){
+    circle(ctx,2,5,9,"#0004");
+    rect(ctx,-5,-8,10,16,"#18334a");
+    circle(ctx,0,-7,3.2,"#e4ac7b");
+    circle(ctx,0,7,3.2,"#e4ac7b");
+    circle(ctx,3,0,6.5,"#e8b386");
+    circle(ctx,1,0,5.7,"#362b24");
+  }
+
+  if(s.mode===1){
+    // Чёрный седан
+    ctx.shadowColor="#0008";
+    ctx.shadowBlur=6;
+
+    polygon(ctx,[
+      [-21,-8],[-15,-11],[13,-11],[21,-7],
+      [22,7],[13,11],[-15,11],[-21,8]
+    ],"#0d141a");
+
+    ctx.shadowBlur=0;
+
+    rect(ctx,-13,-9,25,18,"#242f36");
+    polygon(ctx,[
+      [4,-8],[12,-7],[12,7],[4,8]
+    ],"#79a1ae");
+
+    rect(ctx,-13,-7,5,14,"#577989");
+    rect(ctx,-7,-7,10,14,"#10191f");
+
+    rect(ctx,-16,-10,27,1,"#82929a");
+    rect(ctx,-16,9,27,1,"#82929a");
+
+    rect(ctx,18,-7,3,5,"#fff4ce");
+    rect(ctx,18,3,3,5,"#fff4ce");
+    rect(ctx,-21,-7,3,5,"#ff5050");
+    rect(ctx,-21,3,3,5,"#ff5050");
+
+    rect(ctx,20,-2,2,4,"#c7d1d7");
+  }
+
+  if(s.mode===2){
+    for(const x of [-12,6]){
+      for(const y of [-12,6]){
+        rect(ctx,x,y,9,6,"#1b2425");
+        rect(ctx,x+2,y+1,4,4,"#414a4c");
+      }
+    }
+
+    rect(ctx,-11,-8,24,16,"#be382a");
+    rect(ctx,6,-7,9,14,"#e05b35");
+    rect(ctx,-10,-4,13,8,"#222d31");
+    rect(ctx,12,-5,2,4,"#fff6bc");
+    rect(ctx,12,2,2,4,"#fff6bc");
+
+    circle(ctx,-1,0,6,"#263c45");
+    circle(ctx,2,0,4,"#d1d5d5");
+  }
+
+  ctx.restore();
+}
+
+function drawDrone(){
+  ctx.save();
+  ctx.translate(air.x,air.y);
+
+  circle(ctx,9,13,13,"#0002");
+
+  for(const dx of [-1,1]){
+    for(const dy of [-1,1]){
+      path(ctx,[[0,0],[dx*15,dy*12]],"#dae1e1",4);
+      circle(ctx,dx*15,dy*12,7,"#e5feff70");
+      circle(ctx,dx*15,dy*12,2,"#344b54");
+    }
+  }
+
+  rect(ctx,-5,-9,10,18,"#f0f2f1");
+  rect(ctx,-3,-11,6,5,"#263c44");
+  ctx.restore();
+}
+
+function drawWorld(){
+  const a=actor();
+
+  rect(ctx,0,0,sw,sh,"#6e9e58");
+
+  ctx.save();
+  ctx.translate(sw/2,sh/2);
+  ctx.scale(zoom,zoom);
+  ctx.translate(-a.x,-a.y);
+
+  // Вода за правой границей мира
+  rect(ctx,W,0,1000,H,"#185f86");
+
+  ctx.drawImage(world,0,0);
+
+  // Блики воды
+  for(let i=0;i<28;i++){
+    const y=(i*61+elapsed*5)%H;
+    const x=bank(y)+30+(i*79)%280;
+
+    path(ctx,[
+      [x,y],[x+12+Math.sin(elapsed+i)*5,y]
+    ],"#ffffff50",1.5);
+  }
+
+  // Цель задания
+  const target=places[currentQuest().p];
+  const pulse=5*Math.sin(elapsed*3);
+
+  circle(ctx,target.x,target.y,41+pulse,"#ffcf5025");
+
+  ctx.strokeStyle="#ffd573";
+  ctx.lineWidth=2.5/zoom;
+  ctx.beginPath();
+  ctx.arc(target.x,target.y,33+pulse,0,TAU);
+  ctx.stroke();
+
+  // Маркеры мест
+  for(let i=0;i<places.length;i++){
+    const p=places[i];
+
+    if(!s.found.includes(i)&&i!==currentQuest().p)continue;
+
+    ctx.save();
+    ctx.translate(p.x,p.y-47);
+    ctx.scale(1/zoom,1/zoom);
+    ctx.font="600 11px sans-serif";
+    ctx.textAlign="center";
+
+    const label=p.name;
+    const w=ctx.measureText(label).width+20;
+
+    rect(ctx,-w/2,-13,w,22,"#102822d9");
+    ctx.fillStyle="#fff";
+    ctx.fillText(label,0,2);
+
+    ctx.restore();
+  }
+
+  drawHero();
+  if(drone)drawDrone();
+
+  ctx.restore();
+
+  // Освещение
+  const t=s.time;
+  const sun=Math.sin((t-6)/24*TAU);
+
+  if(sun<.35){
+    const night=clamp((.35-sun)*.44,0,.54);
+
+    rect(ctx,0,0,sw,sh,`rgba(15,28,70,${night})`);
+
+    if(t>16&&t<21){
+      const sunset=Math.max(0,1-Math.abs(t-18.5)/2.5);
+      rect(ctx,0,0,sw,sh,`rgba(244,126,42,${sunset*.21})`);
+    }
+  }
+
+  // Виньетка
+  const vignette=ctx.createRadialGradient(
+    sw/2,sh/2,30,sw/2,sh/2,Math.max(sw,sh)*.75
+  );
+
+  vignette.addColorStop(0,"#00000000");
+  vignette.addColorStop(1,"#071c2240");
+  rect(ctx,0,0,sw,sh,vignette);
+
+  drawNavigation();
+
+  if(drone){
+    ctx.strokeStyle="#ffffffaa";
+    ctx.lineWidth=1.5;
+
+    for(const x of [-1,1]){
+      for(const y of [-1,1]){
+        const px=sw/2+x*48;
+        const py=sh/2+y*38;
+
+        path(ctx,[
+          [px-x*14,py],[px,py],[px,py-y*14]
+        ],"#ffffffbf",2);
+      }
+    }
+
+    ctx.textAlign="center";
+    ctx.font="bold 12px sans-serif";
+
+    rect(ctx,sw/2-82,sh/2+53,164,25,"#102520af");
+    ctx.fillStyle="white";
+
+    ctx.fillText("DJI MINI 3 · "+
+      Math.round(dist(air,s))+"/460 м",sw/2,sh/2+70);
+  }
+}
+
+function drawNavigation(){
+  const a=actor();
+  const p=places[currentQuest().p];
+  const dx=p.x-a.x;
+  const dy=p.y-a.y;
+  const d=Math.hypot(dx,dy);
+
+  if(d<55)return;
+
+  const maxX=sw*.39;
+  const maxY=Math.max(48,sh*.5-(sh<500?116:195));
+
+  const k=Math.min(
+    zoom,
+    maxX/Math.max(Math.abs(dx),.001),
+    maxY/Math.max(Math.abs(dy),.001)
+  );
+
+  const x=sw/2+dx*k;
+  const y=sh/2+dy*k;
+
+  ctx.save();
+  ctx.translate(x,y);
+
+  circle(ctx,0,0,16,"#18362ee8");
+  ctx.rotate(Math.atan2(dy,dx));
+
+  polygon(ctx,[
+    [10,0],[-7,-7],[-3,0],[-7,7]
+  ],"#ffdc76");
+
+  ctx.restore();
+
+  ctx.textAlign="center";
+  ctx.font="bold 11px sans-serif";
+
+  rect(ctx,x-25,y+19,50,17,"#0b241cd9");
+  ctx.fillStyle="#ffe3a1";
+  ctx.fillText(Math.round(d)+" м",x,y+31);
+}
+
+function nearestLocation(){
+  let p=places[0];
+  for(const place of places){
+    if(dist(actor(),place)<dist(actor(),p))p=place;
+  }
+
+  if(dist(actor(),p)<170)return p.icon+" "+p.name;
+  if(actor().x>1360)return "🌊 Долина Днестра";
+  if(actor().y>1100)return "🌲 Лесная дорога";
+  return "🛣️ Загородная дорога";
+}
+
+let previousVehicle="";
+let previousDrone="";
+
+function hud(){
+  $("money").textContent=s.cash+" MDL";
+  $("level").textContent="Ур. "+(1+Math.floor(s.xp/100));
+  $("xpbar").style.width=(s.xp%100)+"%";
+
+  const h=Math.floor(s.time);
+  const m=Math.floor((s.time-h)*60);
+
+  $("clock").textContent=
+    String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+
+  $("location").textContent=nearestLocation();
+
+  const q=currentQuest();
+  const a=actor();
+  const d=Math.round(dist(a,places[q.p]));
+
+  $("missionTitle").textContent=q.title;
+  $("missionText").textContent=
+    q.text+" • "+d+" м · +"+q.cash+" MDL";
+
+  const next=(s.mode+1)%3;
+  const nextName=["Пешком","Lexus","Viper"][next];
+  const v="<span>"+modes[next].symbol+"</span>"+nextName;
+
+  if(v!==previousVehicle){
+    $("vehicle").innerHTML=v;
+    previousVehicle=v;
+  }
+
+  const dr=drone?
+    "<span>🛬</span>Вернуть":
+    "<span>🚁</span>Дрон";
+
+  if(dr!==previousDrone){
+    $("drone").innerHTML=dr;
+    previousDrone=dr;
+  }
+
+  const ready=canComplete();
+
+  $("action").classList.toggle("ready",ready);
+
+  $("action").textContent=ready?q.action:
+    drone?"📸 Сделать фото":
+    d<70&&q.p===2?"Запусти дрон":
+    d<70&&q.p===5?"Выйди из транспорта":
+    "📍 До цели: "+d+" м";
+
+  $("speed").textContent=drone?"DJI MINI 3":
+    modes[s.mode].name+
+    (s.mode?" · "+Math.round(speed*.39)+" км/ч":"");
+}
+
+function pauseGame(){
+  paused=true;
+  resetInput();
+  save();
+}
+
+function resume(){
+  $("menu").classList.remove("open");
+  $("mapOverlay").classList.remove("open");
+  paused=false;
+}
+
+function openMap(){
+  if(!running)return;
+
+  pauseGame();
+  $("mapOverlay").classList.add("open");
+
+  const c=$("map").getContext("2d");
+  const k=720/W;
+
+  c.drawImage(world,0,0,720,576);
+  rect(c,0,0,720,576,"#071e2530");
+
+  for(let i=0;i<places.length;i++){
+    const p=places[i];
+    const x=p.x*k,y=p.y*k;
+
+    const discovered=s.found.includes(i);
+    const goal=i===currentQuest().p;
+
+    circle(c,x,y,goal?14:10,
+      goal?"#ffcf56":discovered?"#6cf1bd":"#496159");
+
+    circle(c,x,y,4,"#18352e");
+
+    const text=discovered||goal?p.name:"???";
+
+    c.font="bold 20px sans-serif";
+    c.textAlign="center";
+
+    const w=c.measureText(text).width+18;
+
+    rect(c,x-w/2,y-43,w,27,"#0b241de8");
+
+    c.fillStyle="#fff";
+    c.fillText(text,x,y-23);
+  }
+
+  circle(c,s.x*k,s.y*k,12,"#175768");
+  circle(c,s.x*k,s.y*k,8,"#fff");
+
+  if(drone){
+    circle(c,air.x*k,air.y*k,8,"#a4e8ff");
+  }
+
+  $("mapInfo").textContent=
+    "Открыто мест: "+s.found.length+" / "+places.length+
+    " · Пройдено: "+(s.distance/1000).toFixed(2)+" км";
+}
+
+$("mapBtn").onclick=openMap;
+$("closeMap").onclick=resume;
+
+function upgrade(type){
+  const price=500+s[type]*400;
+
+  if(s[type]>=3){
+    notify("Максимальный уровень");
+    return;
+  }
+
+  if(s.cash<price){
+    alert("Недостаточно MDL");
+    return;
+  }
+
+  s.cash-=price;
+  s[type]++;
+  badge("mechanic");
+  save();
+  openMenu();
+}
+
+function openMenu(){
+  if(!running)return;
+
+  pauseGame();
+  $("menu").classList.add("open");
+
+  const list=achievements.map(a=>{
+    const earned=s.badges.includes(a[0]);
+
+    return `
+      <div class="card" style="opacity:${earned?1:.58}">
+        ${earned?"✅":"🔒"} ${a[1]}
+        <small>${a[2]}</small>
+      </div>`;
+  }).join("");
+
+  let photo="";
+
+  try{
+    const data=localStorage.getItem(SAVE+"_photo");
+    if(data&&data.startsWith("data:image/jpeg;base64,")){
+      photo=`<img src="${data}" alt="Последний снимок"
+       style="width:100%;border-radius:12px;margin-top:10px">`;
+    }
+  }catch(e){}
+
+  $("menuContent").innerHTML=`
+    <h2>Александр</h2>
+    <p>24 года · Рыбница · Ур. ${1+Math.floor(s.xp/100)}</p>
+
+    <div class="card">
+      💰 ${s.cash} MDL · ⭐ ${s.xp} XP
+      <small>
+      Выполнено заданий: ${s.quest}<br>
+      Открыто мест: ${s.found.length} / 6<br>
+      Пройдено: ${(s.distance/1000).toFixed(2)} км<br>
+      Фотографий: ${s.photos}<br>
+      Тренировок: ${s.training}
+      </small>
+    </div>
+
+    <button class="primary" onclick="resume()">
+      Продолжить игру
+    </button>
+
+    <h3>🔧 Гараж</h3>
+
+    <div class="card">
+      🚘 Lexus ES 300h · 2013
+      <small>
+      Чёрный · Гибрид · Улучшение ${s.lexus}/3<br>
+      Каждый уровень: +15% базовой скорости
+      </small>
+      <button onclick="upgrade('lexus')">
+      ${s.lexus>=3?"Максимум":
+        "Улучшить · "+(500+s.lexus*400)+" MDL"}
+      </button>
+    </div>
+
+    <div class="card">
+      🏍️ Viper Activator 220
+      <small>
+      Бездорожье · Улучшение ${s.viper}/3<br>
+      Каждый уровень: +16% базовой скорости
+      </small>
+      <button onclick="upgrade('viper')">
+      ${s.viper>=3?"Максимум":
+        "Улучшить · "+(500+s.viper*400)+" MDL"}
+      </button>
+    </div>
+
+    <h3>📸 Альбом DJI Mini 3</h3>
+    <div class="card">
+      ${photo||"Пока нет снимков"}
+      <small>Здесь хранится последний снимок с дрона.</small>
+    </div>
+
+    <h3>🏆 Достижения · ${s.badges.length}/${achievements.length}</h3>
+    ${list}
+
+    <h3>🎮 Управление</h3>
+
+    <div class="card">
+      <small>
+      Джойстик — передвижение.<br>
+      Кнопка транспорта — сменить способ передвижения.<br>
+      Дрон — запустить или вернуть DJI Mini 3.<br>
+      Золотая стрелка — направление к цели.<br>
+      Зелёная кнопка — выполнить задание.<br><br>
+      Компьютер: WASD, V — транспорт,
+      F — дрон, E — действие, M — карта.
+      </small>
+    </div>
+
+    <button onclick="save();openMenu()"
+      style="width:100%">💾 Сохранить игру</button>
+
+    <p>${saveOK?
+      "Автосохранение включено.":
+      "⚠️ Браузер не разрешает сохранение."}</p>
+
+    <button onclick="resetGame()"
+      style="width:100%;color:#ffb5aa">Начать заново</button>
+
+    <button class="primary" onclick="resume()">Закрыть</button>
+  `;
+}
+
+function resetGame(){
+  if(!confirm("Удалить весь игровой прогресс?"))return;
+
+  s=JSON.parse(JSON.stringify(fresh));
+  drone=false;
+  air={x:s.x,y:s.y};
+  zoom=1;
+
+  try{
+    localStorage.removeItem(SAVE+"_photo");
+  }catch(e){}
+
+  save();
+  resume();
+}
+
+$("menuBtn").onclick=openMenu;
+
+$("play").onclick=()=>{
+  $("start").classList.remove("open");
+  running=true;
+  paused=false;
+
+  save();
+
+  if(!saveOK){
+    notify("⚠️ Сохранение недоступно<br>Проверь настройки браузера");
+  }else if(s.quest===0){
+    notify("Добро пожаловать, Александр!<br>Твой Lexus уже готов.");
+  }else{
+    notify("С возвращением, Александр!");
+  }
+};
+
+setInterval(()=>{
+  if(running)save();
+},5000);
+
+addEventListener("pagehide",()=>{
+  if(running)save();
+});
+
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+    resetInput();
+    if(running)save();
+  }
+});
+
+let last=performance.now();
+let hudTimer=0;
+
+function loop(now){
+  const dt=Math.min((now-last)/1000,.05);
+  last=now;
+
+  if(!paused)update(dt);
+
+  drawWorld();
+
+  hudTimer+=dt;
+
+  if(hudTimer>.09){
+    hud();
+    hudTimer=0;
+  }
+
+  requestAnimationFrame(loop);
+}
+
+hud();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
